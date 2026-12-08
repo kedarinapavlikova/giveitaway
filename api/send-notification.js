@@ -6,6 +6,13 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = 'hello@giveitawayapp.com';
 const APP_URL = 'https://www.giveitawayapp.com';
 
+// Names and titles are typed by users: escape them so nobody can inject links or HTML into our emails
+function esc(v) {
+  return String(v ?? '').slice(0, 120)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
 function claimEmail({ recipientName, claimerName, itemTitle }) {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -197,20 +204,28 @@ export default async function handler(req, res) {
 
   // Verify secret to prevent abuse
   const secret = req.headers['x-webhook-secret'];
-  if (secret !== process.env.WEBHOOK_SECRET) {
+  if (!process.env.WEBHOOK_SECRET || secret !== process.env.WEBHOOK_SECRET) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
-  const { type, recipientEmail, recipientName, senderName, itemTitle } = req.body;
+  const body = req.body || {};
+  const { type, recipientEmail } = body;
+  const recipientName = esc(body.recipientName);
+  const senderName = esc(body.senderName);
+  const itemTitle = esc(body.itemTitle);
+  const plainTitle = String(body.itemTitle ?? '').replace(/[\r\n<>]/g, ' ').slice(0, 80);
 
   if (!type || !recipientEmail || !recipientName || !senderName || !itemTitle) {
     return res.status(400).json({ error: 'Missing required fields' });
+  }
+  if (typeof recipientEmail !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) {
+    return res.status(400).json({ error: 'Invalid email' });
   }
 
   let subject, html;
 
   if (type === 'claim') {
-    subject = `Someone wants your ${itemTitle}! 🌿`;
+    subject = `Someone wants your ${plainTitle}! 🌿`;
     html = claimEmail({ recipientName, claimerName: senderName, itemTitle });
   } else if (type === 'message') {
     subject = `New message on GiveItAway 💬`;
@@ -238,7 +253,7 @@ export default async function handler(req, res) {
 
     if (!response.ok) {
       console.error('Resend error:', data);
-      return res.status(500).json({ error: 'Failed to send email', details: data });
+      return res.status(500).json({ error: 'Failed to send email' });
     }
 
     return res.status(200).json({ success: true, id: data.id });
