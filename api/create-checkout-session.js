@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
       payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
       client_reference_id: userId,
-      customer_email: typeof email === 'string' && email.includes('@') ? email : undefined,
+      customer_email: typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length < 200 ? email : undefined,
       metadata: { user_id: userId, tier },
       subscription_data: { metadata: { user_id: userId, tier } },
       success_url: `${SITE}/?payment=success&tier=${tier}`,
@@ -48,6 +48,6 @@ module.exports = async (req, res) => {
     res.status(200).json({ url: session.url });
   } catch (err) {
     console.error('Stripe error:', err.message);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: 'Checkout is having a moment. Please try again.' });
   }
 };
