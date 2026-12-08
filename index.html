@@ -2043,9 +2043,11 @@ async function handleSignOut() {
   showView('feed');
 }
 
+// Public profile columns only (Stripe ids stay private to the server)
+const PROFILE_COLS = 'id, name, neighbourhood, city, bio, supporter_tier, items_given, karma_points, created_at';
 async function loadUserProfile(user) {
   currentUser = user;
-  let { data: profile } = await _sb.from('profiles').select('*').eq('id', user.id).single();
+  let { data: profile } = await _sb.from('profiles').select(PROFILE_COLS).eq('id', user.id).single();
   _isNewProfile = false;
   if (!profile) {
     _isNewProfile = true;
@@ -2054,7 +2056,7 @@ async function loadUserProfile(user) {
       id: user.id,
       name: meta.name || user.email.split('@')[0],
       neighbourhood: meta.neighbourhood || null,
-    }).select().single();
+    }).select(PROFILE_COLS).single();
     profile = newProfile;
   }
   currentProfile = profile;
