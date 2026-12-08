@@ -516,6 +516,9 @@ nav {
   padding: 0.18rem 0.55rem 0.18rem 0.7rem;
   cursor: pointer; transition: all 0.12s;
 }
+.active-tag { font-family: inherit; }
+.active-tag:focus-visible, .card:focus-visible, .thread-item:focus-visible, .user-avatar:focus-visible { outline: 3px solid var(--lagoon-dark); outline-offset: 2px; }
+.claim-safety { background: var(--lagoon-light); color: var(--charcoal); border-radius: var(--radius-md); padding: 0.6rem 0.8rem; font-size: 0.76rem; line-height: 1.5; margin-bottom: 0.9rem; }
 .active-tag:hover { background: var(--lagoon); color: white; }
 .active-tag .tag-x { font-size: 0.85rem; line-height: 1; margin-left: 1px; }
 .clear-all-tag {
@@ -1297,7 +1300,7 @@ nav {
       <button class="auth-tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign in</button>
       <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Create account</button>
     </div>
-    <div class="auth-error" id="auth-error"></div>
+    <div class="auth-error" id="auth-error" role="alert"></div>
 
     <div id="auth-signin-form">
       <div class="form-group">
@@ -1306,7 +1309,7 @@ nav {
       </div>
       <div class="form-group">
         <label class="form-label">Password</label>
-        <input class="form-input" type="password" id="signin-password" placeholder="Your password" onkeydown="if(event.key==='Enter')handleSignIn()">
+        <input class="form-input" type="password" id="signin-password" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleSignIn()">
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
         <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.82rem;color:var(--charcoal)">
@@ -1329,7 +1332,7 @@ nav {
       </div>
       <div class="form-group">
         <label class="form-label">Password <span class="req">*</span></label>
-        <input class="form-input" type="password" id="signup-password" placeholder="At least 6 characters">
+        <input class="form-input" type="password" id="signup-password" placeholder="At least 8 characters" autocomplete="new-password">
       </div>
       <div class="form-group">
         <label class="form-label">Neighbourhood</label>
@@ -1515,7 +1518,7 @@ nav {
     <div class="form-group" id="photo-field">
       <label class="form-label">Photo <span style="color:var(--gray);font-weight:400">(recommended)</span></label>
       <div id="photo-drop" onclick="document.getElementById('photo-file').click()" style="background:var(--gray-light);border:2px dashed var(--gray-mid);border-radius:var(--radius-md);padding:1.25rem;text-align:center;cursor:pointer;transition:border-color 0.15s">
-        <div id="photo-preview" style="display:none;margin-bottom:8px"><img id="photo-img" style="max-height:140px;border-radius:8px;object-fit:cover"></div>
+        <div id="photo-preview" style="display:none;margin-bottom:8px"><img id="photo-img" alt="Preview of your photo" style="max-height:140px;border-radius:8px;object-fit:cover"></div>
         <div id="photo-placeholder">
           <div style="font-size:1.5rem;margin-bottom:4px">📷</div>
           <div style="font-size:0.8rem;color:var(--gray)">Tap to add a photo</div>
@@ -1535,26 +1538,30 @@ nav {
 <div class="modal-overlay" id="claim-modal">
   <div class="modal" style="max-width:420px">
     <div class="modal-header">
-      <div class="modal-title">I want this!</div>
-      <button class="close-btn" onclick="closeModal('claim-modal')">✕</button>
+      <div class="modal-title" id="claim-modal-title">I want this!</div>
+      <button class="close-btn" onclick="closeModal('claim-modal')" aria-label="Close">✕</button>
     </div>
     <div class="claim-preview">
       <div class="claim-emoji" id="claim-emoji">👕</div>
       <div class="claim-detail">
         <h3 id="claim-title"></h3>
         <p id="claim-location"></p>
-        <p id="claim-desc" style="font-size:0.8rem;color:var(--gray);margin-top:4px;line-height:1.5"></p>
+        <p id="claim-meta" style="font-size:0.75rem;color:var(--charcoal);margin-top:4px"></p>
+        <p id="claim-desc" style="font-size:0.8rem;color:var(--gray);margin-top:4px;line-height:1.5;white-space:pre-line"></p>
+        <p id="claim-giver" style="font-size:0.72rem;color:var(--gray);margin-top:6px"></p>
       </div>
     </div>
+    <div id="claim-already" class="claim-safety" style="display:none;background:var(--papaya-light)">💬 You already messaged about this one. <button onclick="closeModal('claim-modal');showView('messages')" style="background:none;border:none;color:var(--lagoon-dark);font-weight:600;text-decoration:underline;cursor:pointer;padding:0;font-size:inherit">Open your chats</button></div>
+    <div class="claim-safety">🛡️ <strong>Stay safe:</strong> no need to share your home address in your first message. Porch pickup or a public meetup spot works great.</div>
     <div class="form-group">
-      <label class="form-label">Message to the giver</label>
+      <label class="form-label" for="claim-msg">Your message</label>
       <div class="send-wrap">
-        <textarea class="form-input" id="claim-msg" rows="3" maxlength="300" style="resize:none;padding-right:0" oninput="updateClaimCount(this)">Hi! I'd love this — when's a good time to pick it up?</textarea>
+        <textarea class="form-input" id="claim-msg" rows="3" maxlength="300" style="resize:none;padding-right:0" oninput="updateClaimCount(this)">Hi! I'd love this. When's a good time to pick it up?</textarea>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:4px">
-        <span id="claim-count" style="font-size:0.72rem;color:var(--gray)">253/300</span>
+        <span id="claim-count" style="font-size:0.72rem;color:var(--gray)" aria-live="polite">0/300</span>
       </div>
-      <button class="send-btn" style="width:100%;margin-top:8px;padding:0.6rem" onclick="sendClaim()">Send message</button>
+      <button class="send-btn" id="claim-send-btn" style="width:100%;margin-top:8px;padding:0.6rem" onclick="sendClaim()">Send message</button>
     </div>
     <div style="text-align:center;margin-top:0.5rem">
       <button onclick="reportCurrentListing()" style="background:none;border:none;cursor:pointer;font-size:0.72rem;color:var(--gray);text-decoration:underline;padding:0">🚩 Report this listing</button>
@@ -1780,7 +1787,23 @@ nav {
   </div>
 </div>
 
-<div class="toast" id="toast" onclick="dismissToast()"><span id="toast-msg"></span><button class="toast-close" onclick="dismissToast()" aria-label="Dismiss">✕</button></div>
+<!-- SET NEW PASSWORD MODAL (opened from the reset-password email link) -->
+<div class="modal-overlay" id="reset-modal">
+  <div class="modal" style="max-width:420px" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+    <div class="modal-header">
+      <div class="modal-title" id="reset-title">Choose a new password 🔐</div>
+      <button class="close-btn" onclick="closeModal('reset-modal')" aria-label="Close">✕</button>
+    </div>
+    <div class="auth-error" id="reset-error" role="alert"></div>
+    <div class="form-group">
+      <label class="form-label" for="new-password">New password <span style="color:var(--gray);font-weight:400">(8+ characters)</span></label>
+      <input class="form-input" type="password" id="new-password" autocomplete="new-password" minlength="8" onkeydown="if(event.key==='Enter')saveNewPassword()">
+    </div>
+    <button class="submit-btn" onclick="saveNewPassword()">Save new password</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" onclick="dismissToast()"><span id="toast-msg"></span><button class="toast-close" onclick="dismissToast()" aria-label="Dismiss">✕</button></div>
 
 <script>
 // ── SUPABASE INIT ──────────────────────────────────────────
@@ -1789,6 +1812,35 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 let _sb = null;
 let currentUser = null;
+
+// ── SAFETY HELPERS ─────────────────────────────────────────
+// Everything a neighbour types goes through escHtml before it touches innerHTML.
+function escHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+// Only allow photos from our own Supabase storage (blocks javascript: and tracking URLs)
+function safePhotoUrl(url) {
+  if (!url || typeof url !== 'string') return null;
+  if (url.startsWith(SUPABASE_URL + '/storage/v1/object/public/')) return url;
+  if (/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(url)) return url; // older listings
+  return null;
+}
+// Only plain ids (uuid / numbers) go into inline onclick handlers
+function safeId(id) { return String(id ?? '').replace(/[^a-zA-Z0-9_-]/g, ''); }
+function initialsOf(name) {
+  return escHtml(String(name || '?').trim().split(/\s+/).map(w => w[0] || '').join('').toUpperCase().slice(0,2));
+}
+function timeAgo(date) {
+  if (!date) return '';
+  const s = Math.floor((Date.now() - new Date(date).getTime()) / 1000);
+  if (s < 3600) return Math.max(1, Math.floor(s/60)) + 'm ago';
+  if (s < 86400) return Math.floor(s/3600) + 'h ago';
+  if (s < 86400*30) return Math.floor(s/86400) + 'd ago';
+  return new Date(date).toLocaleDateString('en-CA', { month:'short', day:'numeric' });
+}
+const MAX_LEN = { 'post-title':80, 'post-location':80, 'post-desc':1000, 'edit-listing-title':80, 'edit-listing-location':80, 'edit-listing-desc':1000, 'signup-name':50, 'edit-name':50, 'chat-input-box':1000, 'feedback-text':2000, 'feedback-contact':120, 'search-input':80 };
+Object.entries(MAX_LEN).forEach(([id, n]) => { const el = document.getElementById(id); if (el) el.maxLength = n; });
 let currentProfile = null;
 let _threads = {};
 let _activeThreadKey = null;
@@ -1851,12 +1903,37 @@ function showAuthError(msg) {
   el.classList.add('show');
 }
 
-function showForgotPassword() {
+async function showForgotPassword() {
   const email = document.getElementById('signin-email').value.trim();
-  if (!email) { showAuthError('Enter your email first'); return; }
-  if (_sb) _sb.auth.resetPasswordForEmail(email);
-  showToast('Password reset email sent!');
-  closeModal('auth-modal');
+  if (!email) { showAuthError('Type your email above first, then tap "Forgot password" again.'); return; }
+  if (!_sb) await loadSupabase();
+  if (!_sb) { showAuthError('Having trouble connecting. Check your internet and try again.'); return; }
+  showLoading('Sending reset link...');
+  try {
+    const { error } = await _sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/' });
+    if (error) throw error;
+    closeModal('auth-modal');
+    showToast('📬 Check your inbox for a reset link!', 'var(--lagoon-dark)', 6000);
+  } catch(e) {
+    showAuthError(friendlyAuthError(e.message));
+  } finally { hideLoading(); }
+}
+
+async function saveNewPassword() {
+  const pw = document.getElementById('new-password').value;
+  const err = document.getElementById('reset-error');
+  err.classList.remove('show');
+  if (pw.length < 8) { err.textContent = 'Password needs to be at least 8 characters.'; err.classList.add('show'); return; }
+  showLoading('Saving your new password...');
+  try {
+    const { error } = await _sb.auth.updateUser({ password: pw });
+    if (error) throw error;
+    document.getElementById('new-password').value = '';
+    closeModal('reset-modal');
+    showToast('🔐 Password updated! You are signed in.');
+  } catch(e) {
+    err.textContent = friendlyAuthError(e.message); err.classList.add('show');
+  } finally { hideLoading(); }
 }
 
 function friendlyAuthError(msg) {
@@ -1878,7 +1955,15 @@ function friendlyAuthError(msg) {
     return 'Password needs to be at least 6 characters.';
   if (m.includes('valid email') || m.includes('invalid email'))
     return 'Please enter a valid email address.';
-  return msg;
+  if (m.includes('row-level security') || m.includes('permission denied'))
+    return "You don't have permission to do that. Try signing out and back in.";
+  if (m.includes('slow down') || m.includes('too quickly'))
+    return 'Whoa, speedy! Please wait a minute and try again.';
+  if (m.includes('same password') || m.includes('different from the old'))
+    return 'Your new password needs to be different from your old one.';
+  if (m.includes('weak') || (m.includes('password') && m.includes('characters')))
+    return 'Password needs to be at least 8 characters.';
+  return 'Something went wrong. Please try again.';
 }
 
 async function handleSignIn() {
@@ -1914,15 +1999,15 @@ async function handleSignUp() {
   const password = document.getElementById('signup-password').value;
   const neighbourhood = document.getElementById('signup-neighbourhood').value;
   if (!name || !email || !password) { showAuthError('Please fill in all required fields'); return; }
-  if (password.length < 6) { showAuthError('Password must be at least 6 characters'); return; }
+  if (password.length < 8) { showAuthError('Password needs to be at least 8 characters'); return; }
+  if (name.length > 50) { showAuthError('Name is a bit long. Keep it under 50 characters.'); return; }
   if (!_sb) { await loadSupabase(); }
   if (!_sb) { showAuthError('Connection error — please refresh and try again'); return; }
   showLoading('Creating your account...');
   try {
     const { data, error } = await _sb.auth.signUp({ email, password,
-      options: { data: { name, neighbourhood } }
+      options: { data: { name, neighbourhood }, emailRedirectTo: window.location.origin + '/' }
     });
-    console.log('SignUp result:', JSON.stringify({ data: data?.user?.id, error: error?.message }));
     if (error) throw error;
     if (data?.user) {
       hideLoading();
@@ -1949,6 +2034,7 @@ async function handleSignOut() {
   finally { hideLoading(); }
   currentUser = null;
   currentProfile = null;
+  _threads = {};
   _kids = [];
   _activeKidId = null;
   renderKidPillRow();
@@ -1995,6 +2081,8 @@ async function loadUserProfile(user) {
     if (label) label.textContent = `${t.name} · ${t.price} · Thank you for your support.`;
   }
   loadKids(); // always load so kid pills appear in the feed immediately
+  updateFeed(); // re-render so "Your Post" badges + menus show right after sign in
+  if (_pendingItemId) setTimeout(openPendingItem, 200);
   // Prompt new users to add kids after first sign-in
   if (!profile || !profile.name || _isNewProfile) {
     _isNewProfile = false;
@@ -2016,10 +2104,10 @@ function updateAuthUI(user, profile) {
       const el = document.getElementById(id);
       if (el) el.style.display = '';
     });
-    const initials = (profile.name || 'U').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const initials = initialsOf(profile.name || 'U');
     area.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px">
-        <div class="user-avatar" title="${profile.name}" onclick="showView('profile')">${initials}</div>
+        <div class="user-avatar" role="button" tabindex="0" aria-label="My Stuff" title="${escHtml(profile.name)}" onclick="showView('profile')" onkeydown="if(event.key==='Enter')showView('profile')">${initials}</div>
         <button class="nav-btn" onclick="handleSignOut()" style="font-size:0.75rem;color:var(--gray)">Sign out</button>
       </div>`;
   } else {
@@ -2081,6 +2169,7 @@ function dbListingToLocal(item) {
     userId: item.user_id || null,
     createdAt: new Date(item.created_at),
     postType: item.post_type || 'giving',
+    status: item.status || 'available',
   };
 }
 
@@ -2099,9 +2188,16 @@ async function saveListingToDb(listingData) {
     photo_url: listingData.photo_url || null,
     post_type: listingData.post_type || 'giving',
   }).select().single();
-  if (error) { console.error(error); return null; }
+  if (error) {
+    console.error(error);
+    _lastSaveError = /rate|too many|slow down/i.test(error.message || '')
+      ? '⏳ Whoa, lots of posts! Take a breather and try again in a bit.'
+      : "⚠️ That didn't post. " + friendlyAuthError(error.message);
+    return null;
+  }
   return data;
 }
+let _lastSaveError = null;
 
 const SIZES = ['Preemie','Newborn','0–3m','3–6m','6–12m','12m','12–18m','18–24m','2T','3T','4T','5T','6','7','8','10','12','14','16'];
 const SHOE_SIZES = ['Infant 0–1','Infant 1–4','4T–5T','6T–7T','8T–9T','10T–12T','1C','2C','3C','4C','5C','6C','7C','8C','9C','10C','11C','12C'];
@@ -2129,10 +2225,15 @@ let claimTarget = null;
 let userPostCount = 0;
 
 function highlight(text, query) {
-  if (!query) return text;
-  const re = new RegExp('('+query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')', 'gi');
-  return text.replace(re, '<mark>$1</mark>');
+  const safe = escHtml(text);
+  if (!query) return safe;
+  const q = escHtml(query).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return safe.replace(new RegExp('('+q+')', 'gi'), '<mark>$1</mark>');
 }
+
+// The exact items on screen, so card buttons always act on the right item (even with "Surprise me" sort)
+let _renderedItems = [];
+function itemAt(idx) { return _renderedItems[idx]; }
 
 let visibleCount = 20;
 
@@ -2144,98 +2245,94 @@ function loadMoreItems() {
 function renderFeed(items) {
   const feed = document.getElementById('feed');
   const query = searchQuery.toLowerCase();
-  feed.innerHTML = '';
+  _renderedItems = [];
   if (!items.length) {
     if (_feedLoading) {
-      feed.innerHTML = `<div class="empty-state"><div style="width:32px;height:32px;border:3px solid var(--lagoon-light);border-top-color:var(--lagoon);border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 0.75rem"></div><p style="font-weight:600;color:var(--gray)">Finding things to give away…</p></div>`;
+      feed.innerHTML = `<div class="empty-state" role="status"><div style="width:32px;height:32px;border:3px solid var(--lagoon-light);border-top-color:var(--lagoon);border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 0.75rem"></div><p style="font-weight:600;color:var(--gray)">Finding things to give away…</p></div>`;
       return;
     }
     const isSearch = searchQuery.length > 0;
     const isCategoryFilter = activeCategory !== 'all';
-    const isFiltered = isCategoryFilter || areaFilter !== 'all' || isSearch || activeConditions.size > 0 || activePickups.size > 0 || activeSizes.size > 0 || activePostedWithin;
+    const isFiltered = isCategoryFilter || areaFilter !== 'all' || isSearch || activeConditions.size > 0 || activePickups.size > 0 || activeSizes.size > 0 || activePostedWithin || _activeKidId || activeFeedType !== 'all';
+    const signInBtn = (label) => `<button onclick="openModal('auth-modal')" style="background:none;border:none;cursor:pointer;color:var(--lagoon-dark);font-weight:600;text-decoration:underline;font-size:0.85rem;padding:0">${label}</button>`;
+    const isoNudge = currentUser ? `<p style="font-size:0.85rem;margin-top:10px"><button onclick="openPostModal();setPostType('iso', document.getElementById('ptt-iso'))" style="background:var(--iso-blue,#5C6BC0);color:white;border:none;border-radius:20px;padding:0.45rem 1rem;font-weight:600;cursor:pointer;font-family:var(--font-body)">🙋 Post a "Looking for" request</button></p>` : '';
     const msg = isSearch
-      ? `<div class="empty-state"><div class="big">🔍</div><p style="font-weight:600">No results for "${searchQuery}"</p><p style="font-size:0.85rem;margin-top:5px;color:var(--gray)">Try different keywords or browse all categories.</p></div>`
+      ? `<div class="empty-state"><div class="big">🔍</div><p style="font-weight:600">No results for "${escHtml(searchQuery)}"</p><p style="font-size:0.85rem;margin-top:5px;color:var(--gray)">Try different keywords, or let neighbours know what you need.</p>${isoNudge}</div>`
       : isFiltered
-      ? `<div class="empty-state"><div class="big">🌿</div><p style="font-weight:600">Nothing in this category yet!</p><p style="font-size:0.85rem;margin-top:5px">${currentUser ? 'Be the first — hit the <strong>+</strong> button!' : '<button onclick="openModal(\'auth-modal\')" style="background:none;border:none;cursor:pointer;color:var(--lagoon-dark);font-weight:600;text-decoration:underline;font-size:0.85rem;padding:0">Sign in to post the first item.</button>'}</p></div>`
-      : `<div class="empty-state"><div class="big">📦</div><p style="font-weight:600">No listings yet!</p><p style="font-size:0.85rem;margin-top:5px">${currentUser ? 'Be the first to give something away — hit the <strong>+</strong> button!' : 'Be the first! <button onclick="openModal(\'auth-modal\')" style="background:none;border:none;cursor:pointer;color:var(--lagoon-dark);font-weight:600;text-decoration:underline;font-size:0.85rem;padding:0">Sign in to post an item.</button>'}</p></div>`;
+      ? `<div class="empty-state"><div class="big">🌿</div><p style="font-weight:600">Nothing matches these filters yet!</p><p style="font-size:0.85rem;margin-top:5px">${currentUser ? 'Try clearing a filter, or ask neighbours for what you need.' : signInBtn('Sign in to post the first item.')}</p>${isoNudge}</div>`
+      : `<div class="empty-state"><div class="big">📦</div><p style="font-weight:600">No listings yet!</p><p style="font-size:0.85rem;margin-top:5px">${currentUser ? 'Be the first to give something away. Hit the <strong>+</strong> button!' : 'Be the first! ' + signInBtn('Sign in to post an item.')}</p></div>`;
     feed.innerHTML = msg;
     document.getElementById('load-more-wrap').style.display = 'none';
     return;
   }
   const visible = items.slice(0, visibleCount);
+  _renderedItems = visible;
   const loadMoreWrap = document.getElementById('load-more-wrap');
   if (loadMoreWrap) loadMoreWrap.style.display = items.length > visibleCount ? 'block' : 'none';
   if (loadMoreWrap && items.length > visibleCount) {
     document.getElementById('load-more-btn').textContent = `Load more (${items.length - visibleCount} remaining)`;
   }
-  visible.forEach((item, idx) => {
-    const initials = item.giver.split(' ').map(w=>w[0]).join('').toUpperCase();
-    const sizeTags = item.sizes.map(s=>`<span class="tag tag-size">${s}</span>`).join('');
-    const pickupTags = item.pickup.map(p=>`<span class="tag tag-pickup">${p}</span>`).join('');
+  const editSvg = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+  // Build one big string, then write the DOM once (much faster than += in a loop)
+  feed.innerHTML = visible.map((item, idx) => {
+    const initials = initialsOf(item.giver);
+    const sizeTags = (item.sizes || []).map(s=>`<span class="tag tag-size">${escHtml(s)}</span>`).join('');
+    const pickupTags = (item.pickup || []).map(p=>`<span class="tag tag-pickup">${escHtml(p)}</span>`).join('');
     const isISO = item.postType === 'iso';
+    const photo = safePhotoUrl(item.photo);
+    const safeTitle = escHtml(item.title);
     const imgHTML = isISO
-      ? `<div style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--iso-blue-light) 0%,#E8EAF6 100%);font-size:2.8rem">${item.emoji}</div>`
-      : item.photo
-      ? `<img src="${item.photo}" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block" loading="lazy" onerror="this.style.display='none'">`
-      : `<div style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--papaya-light) 0%,var(--lagoon-light) 100%);font-size:2.8rem">${item.emoji}</div>`;
+      ? `<div aria-hidden="true" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--iso-blue-light) 0%,#E8EAF6 100%);font-size:2.8rem">${item.emoji}</div>`
+      : photo
+      ? `<img src="${escHtml(photo)}" alt="Photo of ${safeTitle}" style="width:100%;aspect-ratio:4/3;object-fit:cover;display:block" loading="lazy" onerror="this.style.display='none'">`
+      : `<div aria-hidden="true" style="aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--papaya-light) 0%,var(--lagoon-light) 100%);font-size:2.8rem">${item.emoji}</div>`;
     const titleHL = highlight(item.title, query);
     const descHL = highlight(item.desc, query);
     const isOwn = currentUser && item.userId === currentUser.id;
     const isGiven = item.status === 'given';
     let actionBtn;
+    const ownMenu = (extra) => `<div style="position:relative;display:flex;align-items:center;gap:6px">
+              <button class="edit-icon-btn" onclick="event.stopPropagation();openEditListing(${idx})" title="Edit listing" aria-label="Edit ${safeTitle}">${editSvg}</button>
+              <div style="position:relative">
+                <button class="dots-btn" onclick="event.stopPropagation();toggleDotsMenu(${idx}, this)" aria-label="More options for ${safeTitle}" aria-haspopup="true">···</button>
+                <div class="dots-menu" id="dots-menu-${idx}" style="display:none" role="menu">
+                  <button role="menuitem" onclick="event.stopPropagation();closeAllMenus();openEditListing(${idx})">✏️ Edit listing</button>
+                  <button role="menuitem" onclick="event.stopPropagation();closeAllMenus();shareListing(${idx})">🔗 Share link</button>
+                  ${extra}
+                  <button role="menuitem" class="danger" onclick="event.stopPropagation();closeAllMenus();removeListing(${idx})">🗑️ Remove listing</button>
+                </div>
+              </div>
+            </div>`;
     if (isISO) {
       actionBtn = isOwn
-        ? `<div style="position:relative;display:flex;align-items:center;gap:6px">
-            <button class="edit-icon-btn" onclick="event.stopPropagation();openEditListing(${idx})" title="Edit listing">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            </button>
-            <div style="position:relative">
-              <button class="dots-btn" onclick="event.stopPropagation();toggleDotsMenu(${idx}, this)">···</button>
-              <div class="dots-menu" id="dots-menu-${idx}" style="display:none">
-                <button onclick="event.stopPropagation();closeAllMenus();openEditListing(${idx})">✏️ Edit</button>
-                <button class="danger" onclick="event.stopPropagation();closeAllMenus();removeListing(${idx})">🗑️ Remove</button>
-              </div>
-            </div>
-          </div>`
+        ? isGiven ? `<span class="given-pill">✅ Found</span>` : ownMenu(`<button role="menuitem" onclick="event.stopPropagation();closeAllMenus();openMarkGiven(${idx})">✅ Found it!</button>`)
         : `<button class="iso-cta-btn" onclick="event.stopPropagation();openClaimByIndex(${idx})">I have this! 🙌</button>`;
     } else {
       actionBtn = isOwn
         ? isGiven
           ? `<span class="given-pill">💚 Given</span>`
-          : `<div style="position:relative;display:flex;align-items:center;gap:6px">
-              <button class="edit-icon-btn" onclick="event.stopPropagation();openEditListing(${idx})" title="Edit listing">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-              <div style="position:relative">
-                <button class="dots-btn" onclick="event.stopPropagation();toggleDotsMenu(${idx}, this)">···</button>
-                <div class="dots-menu" id="dots-menu-${idx}" style="display:none">
-                  <button onclick="event.stopPropagation();closeAllMenus();openEditListing(${idx})">✏️ Edit listing</button>
-                  <button onclick="event.stopPropagation();closeAllMenus();openMarkGiven(${idx})">💚 Mark as given</button>
-                  <button class="danger" onclick="event.stopPropagation();closeAllMenus();removeListing(${idx})">🗑️ Remove listing</button>
-                </div>
-              </div>
-            </div>`
+          : ownMenu(`<button role="menuitem" onclick="event.stopPropagation();closeAllMenus();openMarkGiven(${idx})">💚 Mark as given</button>`)
         : `<button class="claim-btn" onclick="event.stopPropagation();openClaimByIndex(${idx})">I want this!</button>`;
     }
-    const cardClick = isOwn ? '' : `onclick="openClaimByIndex(${idx})"`;
-    feed.innerHTML += `
+    const cardClick = isOwn ? '' : `onclick="openClaimByIndex(${idx})" onkeydown="if(event.key==='Enter'&&event.target===this)openClaimByIndex(${idx})" role="button" tabindex="0" aria-label="${safeTitle}, ${escHtml(item.condition || (isISO ? 'request' : ''))}, ${escHtml(item.location)}"`;
+    return `
       <div class="card${isISO ? ' iso-card' : ''}" ${cardClick} style="${isOwn ? '' : 'cursor:pointer'}${isGiven ? ';opacity:0.7' : ''}">
         ${isISO ? '<div class="iso-badge">🙋 Looking For</div>' : isOwn ? '<div class="your-post-badge">Your Post</div>' : (item.isNew ? '<div class="new-badge">New</div>' : '')}
         ${imgHTML}
         <div class="card-body">
           <div class="card-title">${titleHL}</div>
           ${query ? `<div class="card-desc-preview">${descHL}</div>` : ''}
-          <div class="card-location">📍 ${item.location}</div>
+          <div class="card-location">📍 ${escHtml(item.location)}${item.createdAt ? ` <span style="color:var(--gray);font-size:0.72rem">· ${timeAgo(item.createdAt)}</span>` : ''}</div>
           <div class="card-tags">
-            <span class="tag tag-category">${item.category}</span>
+            <span class="tag tag-category">${escHtml(item.category)}</span>
             ${sizeTags}
-            ${isISO ? '' : `<span class="tag tag-condition">${item.condition}</span>`}
+            ${isISO ? '' : `<span class="tag tag-condition">${escHtml(item.condition)}</span>`}
             ${isISO ? '' : pickupTags}
           </div>
           <div class="card-footer">
             <div class="giver">
-              <div class="avatar" style="background:${item.giverColor}">${initials}</div>
-              <span class="giver-name">${item.giver}</span>
+              <div class="avatar" aria-hidden="true" style="background:${item.giverColor}">${initials}</div>
+              <span class="giver-name">${escHtml(item.giver)}</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px">
               ${actionBtn}
@@ -2243,7 +2340,7 @@ function renderFeed(items) {
           </div>
         </div>
       </div>`;
-  });
+  }).join('');
 }
 
 function getFiltered() {
@@ -2261,13 +2358,7 @@ function getFiltered() {
     let effectiveSizes = new Set(activeSizes);
     if (_activeKidId) {
       const kidF = _kids.find(k => k.id === _activeKidId);
-      if (kidF) {
-        const kidMonths = kidsMonths(kidF.birthday);
-        if (kidMonths !== null) {
-          ageToFit(kidMonths).forEach(s => effectiveSizes.add(s));
-          ageToShoe(kidMonths).forEach(s => effectiveSizes.add(s));
-        }
-      }
+      if (kidF) kidMatchSizes(kidF).forEach(s => effectiveSizes.add(s));
     }
     const matchSize = effectiveSizes.size === 0 || (l.sizes && l.sizes.some(s => effectiveSizes.has(s)));
     const matchPosted = !activePostedWithin || !l.createdAt || (now - l.createdAt.getTime()) <= activePostedWithin * 86400000;
@@ -2438,7 +2529,7 @@ function renderActiveFilterStrip() {
   if (activePostedWithin) tags.push({ label: postedLabels[activePostedWithin], action: `activePostedWithin=null;updateFeed();updateFiltersBtn()` });
   if (tags.length === 0) { strip.classList.remove('visible'); strip.innerHTML = ''; return; }
   strip.classList.add('visible');
-  strip.innerHTML = tags.map(t => `<span class="active-tag" onclick="${t.action}"><span>${t.label}</span><span class="tag-x">×</span></span>`).join('') +
+  strip.innerHTML = tags.map(t => `<button type="button" class="active-tag" onclick="${escHtml(t.action)}" aria-label="Remove filter ${escHtml(t.label)}"><span>${escHtml(t.label)}</span><span class="tag-x" aria-hidden="true">×</span></button>`).join('') +
     `<button class="clear-all-tag" onclick="clearAllActiveFilters()">Clear all</button>`;
   updateFiltersBtn();
 }
@@ -2593,8 +2684,7 @@ function closeAllMenus() {
 }
 
 function openEditListing(idx) {
-  const filtered = getFiltered();
-  const item = filtered[idx];
+  const item = itemAt(idx);
   if (!item) return;
   editingListingIdx = idx;
   editingListingDbId = item.dbId || item.id || null;
@@ -2613,10 +2703,9 @@ async function saveListingEdits() {
     const err = document.getElementById('edit-listing-error');
     err.textContent = 'Title and location are required'; err.classList.add('show'); return;
   }
-  const filtered = getFiltered();
   const item = editingListingDbId
     ? LISTINGS.find(l => (l.dbId || l.id) === editingListingDbId)
-    : filtered[editingListingIdx];
+    : itemAt(editingListingIdx);
   const dbId = editingListingDbId || item?.dbId || item?.id;
   if (!dbId) return;
   if (!_sb) await loadSupabase();
@@ -2638,10 +2727,23 @@ async function saveListingEdits() {
 }
 
 async function openMarkGiven(idx) {
-  const filtered = getFiltered();
-  const item = filtered[idx];
+  const item = itemAt(idx);
   if (!item) return;
   if (!_sb) await loadSupabase();
+  if (item.postType === 'iso') {
+    // A "Looking for" request was fulfilled: close it out, no karma (they received, not gave)
+    showLoading('Closing your request...');
+    try {
+      const { error } = await _sb.from('listings').update({ status: 'given' }).eq('id', item.dbId || item.id);
+      if (error) throw error;
+      item.status = 'given';
+      updateFeed();
+      showToast('✅ Yay, request closed! Thank your neighbour 💚');
+    } catch(e) {
+      showToast(friendlyAuthError(e.message), '#E64A19');
+    } finally { hideLoading(); }
+    return;
+  }
   showLoading('Marking as given...');
   try {
     const { error } = await _sb.from('listings')
@@ -2696,10 +2798,9 @@ function showKarmaModal(item, totalGiven) {
 }
 
 async function removeListing(idx) {
-  const filtered = getFiltered();
-  const item = filtered[idx];
+  const item = itemAt(idx);
   if (!item) return;
-  if (!confirm(`Remove "${item.title}"?\n\nThis will permanently delete the listing.`)) return;
+  if (!confirm(`Remove "${item.title}"?\n\nThis will permanently delete the listing. Your messages about it stay safe.`)) return;
   if (!_sb) await loadSupabase();
   showLoading('Removing...');
   try {
@@ -2718,6 +2819,33 @@ async function removeListing(idx) {
   } finally { hideLoading(); }
 }
 
+function listingLink(item) {
+  return `${window.location.origin}/?item=${encodeURIComponent(item.dbId || item.id)}`;
+}
+async function shareListing(idx) {
+  const item = itemAt(idx);
+  if (!item) return;
+  const url = listingLink(item);
+  const text = item.postType === 'iso' ? `Can anyone help? Looking for: ${item.title}` : `Free to a good home: ${item.title} 🌿`;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'GiveItAway', text, url }); } catch(e) {}
+    return;
+  }
+  try { await navigator.clipboard.writeText(url); showToast('🔗 Link copied! Paste it in your group chat.'); }
+  catch(e) { prompt('Copy this link:', url); }
+}
+// Opening giveitawayapp.com/?item=<id> jumps straight to that listing
+let _pendingItemId = null;
+function openPendingItem() {
+  if (!_pendingItemId) return;
+  const item = LISTINGS.find(l => String(l.dbId || l.id) === _pendingItemId);
+  if (!item) return;
+  if (currentUser && item.userId === currentUser.id) { _pendingItemId = null; return; }
+  if (!currentUser) { requireAuth('see this item'); return; } // reopened after sign-in
+  _pendingItemId = null;
+  openClaim(item);
+}
+
 function shareGive() {
   if (navigator.share) {
     navigator.share({
@@ -2732,8 +2860,7 @@ function shareGive() {
   }
 }
 function openClaimByIndex(idx) {
-  const filtered = getFiltered();
-  const item = filtered[idx];
+  const item = itemAt(idx);
   if (!item) return;
   openClaim(item);
 }
@@ -2769,7 +2896,7 @@ async function loadProfileListings() {
   const { data, error } = listingsResult;
 
   if (error) {
-    grid.innerHTML = `<div style="text-align:center;padding:1rem;color:var(--gray);font-size:0.85rem">Couldn't load listings — ${friendlyAuthError(error.message)}</div>`;
+    grid.innerHTML = `<div style="text-align:center;padding:1rem;color:var(--gray);font-size:0.85rem">Couldn't load listings. ${escHtml(friendlyAuthError(error.message))}</div>`;
     countEl.textContent = '—';
     return;
   }
@@ -2796,7 +2923,8 @@ async function loadProfileListings() {
   document.getElementById('stat-items').textContent = available;
 
   const EMOJIS = { Clothes:'👕', Shoes:'👟', Maternity:'🤰', Gear:'🧺', Toys:'🧸', Bikes:'🚲', Books:'📚', Sports:'⚽', Other:'✨' };
-  grid.innerHTML = data.map((item, idx) => {
+  grid.innerHTML = data.map((raw, idx) => {
+    const item = { ...raw, id: safeId(raw.id) };
     const totalMsgs = totalMsgMap[item.id] || 0;
     const unreadMsgs = unreadMsgMap[item.id] || 0;
     const msgBadge = totalMsgs > 0
@@ -2807,19 +2935,19 @@ async function loadProfileListings() {
     return `
     <div style="background:var(--white);border-radius:var(--radius-md);box-shadow:var(--shadow);padding:0.9rem 1rem;display:flex;align-items:center;gap:12px">
       <div style="width:48px;height:48px;border-radius:8px;background:linear-gradient(135deg,var(--papaya-light),var(--lagoon-light));display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;overflow:hidden">
-        ${item.photo_url ? `<img src="${item.photo_url}" style="width:48px;height:48px;object-fit:cover" onerror="this.style.display='none'">` : (EMOJIS[item.category]||'✨')}
+        ${safePhotoUrl(item.photo_url) ? `<img src="${escHtml(safePhotoUrl(item.photo_url))}" alt="" style="width:48px;height:48px;object-fit:cover" onerror="this.style.display='none'">` : (EMOJIS[item.category]||'✨')}
       </div>
       <div style="flex:1;min-width:0">
-        <div style="font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.title}</div>
-        <div style="font-size:0.75rem;color:var(--gray);margin-top:2px">${item.category} · ${item.condition} · ${item.neighbourhood}</div>
+        <div style="font-weight:600;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${item.post_type === 'iso' ? '🙋 ' : ''}${escHtml(item.title)}</div>
+        <div style="font-size:0.75rem;color:var(--gray);margin-top:2px">${[item.category, item.condition, item.neighbourhood].filter(Boolean).map(escHtml).join(' · ')} · ${timeAgo(item.created_at)}</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
         ${msgBadge}
-        <button onclick="openEditListingById('${item.id}')" class="edit-icon-btn" title="Edit">
+        <button onclick="openEditListingById('${item.id}')" class="edit-icon-btn" title="Edit" aria-label="Edit ${escHtml(item.title)}">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
         <div style="position:relative">
-          <button class="dots-btn" onclick="toggleProfileDotsMenu('${item.id}', this)">···</button>
+          <button class="dots-btn" onclick="toggleProfileDotsMenu('${item.id}', this)" aria-label="More options for ${escHtml(item.title)}">···</button>
           <div class="dots-menu" id="profile-dots-${item.id}" style="display:none;right:0;left:auto">
             <button onclick="closeAllMenus();openEditListingById('${item.id}')">✏️ Edit listing</button>
             ${item.status === 'available' ? `<button onclick="closeAllMenus();markGivenById('${item.id}')">💚 Mark as given</button>` : ''}
@@ -2841,8 +2969,7 @@ function reportCurrentListing() {
 }
 
 function reportListing(idx) {
-  const filtered = getFiltered();
-  const item = filtered[idx];
+  const item = itemAt(idx);
   if (!item) return;
   const reason = prompt(`What's wrong with this listing?\n\n"${item.title}"\n\n(Optional — leave blank to submit anyway)`);
   if (reason === null) return;
@@ -2850,19 +2977,20 @@ function reportListing(idx) {
 }
 
 async function submitReport(listingId, listingTitle, reason) {
+  if (!requireAuth('report a listing')) return;
   try {
-    if (_sb) {
-      await _sb.from('reports').insert({
-        listing_id: listingId,
-        reported_by: currentUser?.id || null,
-        reason: reason || null,
-        status: 'pending'
-      });
-    }
-    showToast('🚩 Reported — our mods will review this. Thank you!');
+    if (!_sb) await loadSupabase();
+    const { error } = await _sb.from('reports').insert({
+      listing_id: listingId,
+      reported_by: currentUser.id,
+      reason: (reason || '').slice(0, 500) || null,
+      status: 'pending'
+    });
+    if (error) throw error;
+    showToast('🚩 Reported. We will review this. Thank you!');
   } catch(e) {
     console.error('Report error:', e);
-    showToast('🚩 Reported — our mods will review this. Thank you!');
+    showToast("⚠️ Report didn't send. Please try again.", '#E64A19');
   }
 }
 
@@ -2900,18 +3028,33 @@ async function saveProfile() {
 }
 
 function openClaim(item) {
+  if (!item) return;
+  if (!currentUser) _pendingItemId = String(item.dbId || item.id);
   if (!requireAuth('claim items')) return;
+  if (item.userId && item.userId === currentUser.id) { showToast('That one is yours! 😄'); return; }
   claimTarget = item;
+  const isISO = item.postType === 'iso';
+  const msgBox = document.getElementById('claim-msg');
+  msgBox.value = isISO ? "Hi! I have this and would love to pass it along. When works for you?" : "Hi! I'd love this. When's a good time to pick it up?";
+  updateClaimCount(msgBox);
+  document.getElementById('claim-modal-title').textContent = isISO ? 'I have this! 🙌' : 'I want this!';
+  const already = Object.values(_threads).some(t => t.messages.some(m => m.listing_id === (item.dbId || item.id)));
+  document.getElementById('claim-already').style.display = already ? 'block' : 'none';
+  const meta = [item.condition, ...(item.sizes || []), ...(item.pickup || [])].filter(Boolean);
+  document.getElementById('claim-meta').textContent = meta.join(' · ');
+  document.getElementById('claim-giver').textContent = `${isISO ? 'Requested' : 'Posted'} by ${item.giver}${item.createdAt ? ' · ' + timeAgo(item.createdAt) : ''}`;
   document.getElementById('claim-title').textContent = item.title;
   document.getElementById('claim-location').textContent = '📍 ' + item.location + ' · ' + item.neighbourhood;
   document.getElementById('claim-desc').textContent = item.desc || '';
   document.getElementById('claim-desc').style.display = item.desc ? 'block' : 'none';
-  document.getElementById('claim-emoji').textContent = item.photo
-    ? '' : item.emoji;
-  if (item.photo) {
-    document.getElementById('claim-emoji').innerHTML = `<img src="${item.photo}" style="width:56px;height:56px;object-fit:cover;border-radius:8px">`;
+  const photo = safePhotoUrl(item.photo);
+  if (photo) {
+    document.getElementById('claim-emoji').innerHTML = `<img src="${escHtml(photo)}" alt="Photo of ${escHtml(item.title)}" style="width:96px;height:96px;object-fit:cover;border-radius:8px;display:block">`;
+  } else {
+    document.getElementById('claim-emoji').textContent = item.emoji;
   }
   document.getElementById('claim-modal').classList.add('open');
+  setTimeout(() => msgBox.focus(), 50);
 }
 
 function openPostModal() {
@@ -2960,8 +3103,10 @@ function toggleSizes() {
   }
 }
 
+let _posting = false;
 async function submitPost() {
   if (!requireAuth('post an item')) return;
+  if (_posting) return;
   const title = document.getElementById('post-title').value.trim();
   const loc = document.getElementById('post-location').value.trim();
   const cat = document.getElementById('post-category').value;
@@ -2975,14 +3120,16 @@ async function submitPost() {
   if (!isISO && (!cond || !pickups.length)) {
     showToast('⚠️ Fill in all required fields!','#E64A19'); return;
   }
-  const sizes = [...document.querySelectorAll('.size-chip.selected')].map(c=>c.textContent);
+  const sizes = [...document.querySelectorAll('#size-section .size-chip.selected')].map(c=>c.textContent);
+  if (!_sb) await loadSupabase();
+  if (!_sb) { showToast('⚠️ Having trouble connecting. Check your internet and try again.', '#E64A19'); return; }
+  _posting = true;
+  try {
   let photoUrl = null;
-  if (_sb && currentUser) {
-    showLoading('Posting your item...');
-    if (!isISO && _pendingPhotoFile) {
-      showLoading('Uploading photo...');
-      photoUrl = await uploadPhotoToStorage(_pendingPhotoFile);
-    }
+  if (!isISO && _pendingPhotoFile) {
+    showLoading('Uploading photo...');
+    photoUrl = await uploadPhotoToStorage(_pendingPhotoFile);
+    if (!photoUrl && !confirm("Your photo didn't upload. Post without a photo?")) { hideLoading(); return; }
   }
   const listingData = {
     title, category:cat, sizes, condition: cond,
@@ -2992,22 +3139,15 @@ async function submitPost() {
     photo_url: photoUrl,
     post_type: activePostType,
   };
-  if (_sb && currentUser) {
-    showLoading(isISO ? 'Posting your request...' : 'Posting your item...');
-    const saved = await saveListingToDb(listingData);
-    hideLoading();
-    if (saved) {
-      const localItem = dbListingToLocal({ ...saved, profiles: { name: currentProfile?.name || 'You' } });
-      LISTINGS.unshift(localItem);
-    }
-  } else {
-    const EMOJIS = { Clothes:'👕', Shoes:'👟', Maternity:'🤰', Gear:'🧺', Toys:'🧸', Bikes:'🚲', Books:'📚', Sports:'⚽', Other:'✨' };
-    LISTINGS.unshift({ id: Date.now(), title, category:cat, sizes, condition:cond,
-      pickup: pickups.map(p=>p.textContent.trim()), location:loc, neighbourhood:hood,
-      desc: listingData.desc, photo:null, emoji: EMOJIS[cat]||'✨',
-      giver: currentProfile?.name || 'You', giverColor:'#FF8A65', isNew:true, postType: activePostType });
+  showLoading(isISO ? 'Posting your request...' : 'Posting your item...');
+  const saved = await saveListingToDb(listingData);
+  hideLoading();
+  if (!saved) {
+    showToast(_lastSaveError || "⚠️ That didn't post. Please try again.", '#E64A19', 6000);
+    return; // keep the form filled in so nothing is lost
   }
-  document.getElementById('stat-items').textContent = LISTINGS.length;
+  LISTINGS.unshift(dbListingToLocal({ ...saved, profiles: { name: currentProfile?.name || 'You' } }));
+  document.getElementById('stat-items').textContent = LISTINGS.filter(l => l.status !== 'given' && l.postType !== 'iso').length;
   userPostCount++;
   document.getElementById('profile-count').textContent = `${userPostCount} item${userPostCount!==1?'s':''} posted`;
   closeModal('post-modal');
@@ -3025,6 +3165,7 @@ async function submitPost() {
   _pendingPhotoFile = null;
   // Reset post type toggle back to giving
   setPostType('giving', document.getElementById('ptt-giving'));
+  } finally { _posting = false; hideLoading(); }
 }
 
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -3070,7 +3211,14 @@ let _pendingPhotoFile = null;
 
 function previewPhoto(input) {
   if (!input.files || !input.files[0]) return;
-  _pendingPhotoFile = input.files[0];
+  const f = input.files[0];
+  if (!/^image\/(jpeg|png|webp|gif|heic|heif)$/i.test(f.type || '')) {
+    showToast('📷 Please pick a photo (JPG, PNG, or WebP).', '#E64A19'); input.value = ''; return;
+  }
+  if (f.size > 20 * 1024 * 1024) {
+    showToast('📷 That photo is huge! Please pick one under 20 MB.', '#E64A19'); input.value = ''; return;
+  }
+  _pendingPhotoFile = f;
   const reader = new FileReader();
   reader.onload = e => {
     document.getElementById('photo-img').src = e.target.result;
@@ -3080,13 +3228,31 @@ function previewPhoto(input) {
   reader.readAsDataURL(input.files[0]);
 }
 
+// Shrinks big phone photos to max 1600px JPEG: faster uploads, less data for neighbours,
+// and it strips hidden location data (EXIF GPS) from the original photo.
+async function shrinkPhoto(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+    return blob || null;
+  } catch(e) { console.warn('shrinkPhoto failed', e); return null; }
+}
+
 async function uploadPhotoToStorage(file) {
   if (!_sb || !currentUser) return null;
   try {
-    const ext = file.name.split('.').pop().toLowerCase().replace('jpg','jpeg') || 'jpeg';
+    const small = await shrinkPhoto(file);
+    if (!small && file.size > 5 * 1024 * 1024) return null; // can't shrink and too big for storage
+    const body = small || file;
+    const type = small ? 'image/jpeg' : (file.type || 'image/jpeg');
+    const ext = { 'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp', 'image/gif':'gif' }[type] || 'jpg';
     const path = `${currentUser.id}/${Date.now()}.${ext}`;
-    const { error } = await _sb.storage.from('listing-photos').upload(path, file, {
-      contentType: file.type || 'image/jpeg',
+    const { error } = await _sb.storage.from('listing-photos').upload(path, body, {
+      contentType: type,
       upsert: false
     });
     if (error) { console.error('Photo upload error:', error); return null; }
@@ -3130,6 +3296,14 @@ function dismissToast() {
   document.getElementById('toast').classList.remove('show');
   if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
 }
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const open = [...document.querySelectorAll('.modal-overlay.open')].pop();
+  if (open) { open.classList.remove('open'); return; }
+  if (document.getElementById('filter-sheet')?.classList.contains('open')) closeFilterSheet();
+  closeAllMenus();
+});
 
 document.querySelectorAll('.modal-overlay').forEach(m => {
   m.addEventListener('click', function(e){ if(e.target===this) this.classList.remove('open'); });
@@ -3185,14 +3359,25 @@ function selectRating(el, val) {
   el.classList.add('selected');
 }
 
-function submitFeedback() {
+async function submitFeedback() {
   const text = document.getElementById('feedback-text').value.trim();
-  const tags = [...document.querySelectorAll('.tag-chip.selected')].map(c=>c.textContent).join(', ');
+  const tags = [...document.querySelectorAll('.tag-chip.selected')].map(c=>c.textContent.trim());
   const contact = document.getElementById('feedback-contact').value.trim();
   if (!text && !selectedRating) {
     showToast('⚠️ Add a rating or a note first!', '#E64A19'); return;
   }
-  console.log('FEEDBACK', { rating: selectedRating, tags, text, contact });
+  if (!_sb) await loadSupabase();
+  try {
+    const { error } = await _sb.from('feedback').insert({
+      rating: selectedRating ? String(selectedRating).slice(0, 40) : null,
+      tags, body: text.slice(0, 2000) || null, contact: contact.slice(0, 120) || null,
+    });
+    if (error) throw error;
+  } catch(e) {
+    console.error('Feedback error:', e);
+    showToast("⚠️ Feedback didn't send. Please try again.", '#E64A19'); return;
+  }
+  selectedRating = null;
   document.getElementById('feedback-step-form').style.display = 'none';
   document.getElementById('feedback-step-done').style.display = 'block';
 }
@@ -3315,6 +3500,11 @@ function toggleConditionTooltip() {
 
 // ── INIT ──────────────────────────────────────────────────
 async function initApp() {
+  try {
+    const qp = new URLSearchParams(window.location.search);
+    const itemParam = qp.get('item');
+    if (itemParam) _pendingItemId = safeId(itemParam);
+  } catch(e) {}
   // Show feed immediately with sample data while DB loads
   updateFeed();
 
@@ -3331,6 +3521,9 @@ async function initApp() {
       // IMPORTANT: never await Supabase calls directly inside this callback.
       // It deadlocks the auth client and freezes sign-in. Defer with setTimeout.
       _sb.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          setTimeout(() => openModal('reset-modal'), 0);
+        }
         if (event === 'SIGNED_IN' && session?.user) {
           setTimeout(() => {
             if (currentUser && currentUser.id === session.user.id) return; // already loaded (sign-in button, tab refocus)
@@ -3358,22 +3551,40 @@ async function initApp() {
 
     // Load listings silently — works for both logged in AND anonymous users
     try {
-      const timeoutPromise = new Promise(resolve => setTimeout(() => resolve(null), 3000));
-      const dbListings = await Promise.race([fetchListings(), timeoutPromise]);
-      if (dbListings && dbListings.length > 0) {
+      const fetching = fetchListings();
+      const timeoutPromise = new Promise(resolve => setTimeout(() => resolve('timeout'), 8000));
+      const dbListings = await Promise.race([fetching, timeoutPromise]);
+      const fill = (rows) => {
+        if (!rows || !rows.length) return;
         LISTINGS.length = 0;
-        dbListings.forEach(l => LISTINGS.push(dbListingToLocal(l)));
+        rows.forEach(l => LISTINGS.push(dbListingToLocal(l)));
+      };
+      if (dbListings === 'timeout') {
+        // Slow connection: show what we have, then fill in when the data lands
+        fetching.then(rows => { fill(rows); _feedLoading = false; updateFeed(); openPendingItem(); });
+      } else {
+        fill(dbListings);
+        _feedLoading = false;
       }
-      _feedLoading = false;
-      document.getElementById('stat-items').textContent = LISTINGS.filter(l=>l.status!=='given').length;
       fetchStats();
     } catch(e) {
       console.error('Listings load error:', e);
       _feedLoading = false;
     }
+  } else {
+    // Couldn't reach our database: say so instead of spinning forever
+    _feedLoading = false;
+    updateFeed();
+    document.getElementById('feed').innerHTML = `<div class="empty-state" role="alert"><div class="big">📡</div><p style="font-weight:600">We can't reach GiveItAway right now.</p><p style="font-size:0.85rem;margin-top:5px">Check your internet, then <button onclick="location.reload()" style="background:none;border:none;cursor:pointer;color:var(--lagoon-dark);font-weight:600;text-decoration:underline;font-size:0.85rem;padding:0">tap to try again</button>.</p></div>`;
+    return;
   }
 
   updateFeed();
+  if (_pendingItemId) {
+    setTimeout(openPendingItem, 300);
+    try { window.history.replaceState({}, '', '/'); } catch(e) {}
+  }
+  if (currentUser) loadMessages().catch(() => {}); // so "already asked" + unread dot work right away
 }
 
 // ── REAL STATS ─────────────────────────────────────────────
@@ -3382,12 +3593,13 @@ async function fetchStats() {
   try {
     const { data, error } = await _sb
       .from('listings')
-      .select('status, user_id');
+      .select('status, user_id, post_type');
     if (error || !data) return;
-    const given = data.filter(l => l.status === 'given');
+    const gifts = data.filter(l => (l.post_type || 'giving') !== 'iso');
+    const given = gifts.filter(l => l.status === 'given');
     const totalGiven = given.length;
     const totalGivers = new Set(given.map(l => l.user_id)).size;
-    const totalAvailable = data.filter(l => l.status === 'available').length;
+    const totalAvailable = gifts.filter(l => l.status === 'available').length;
     document.getElementById('stat-items').textContent = totalAvailable;
     document.getElementById('stat-given').textContent = totalGiven;
     document.getElementById('stat-givers').textContent = totalGivers;
@@ -3412,18 +3624,19 @@ function jumpToListingMessages(listingId) {
 }
 
 // ── REAL MESSAGES ──────────────────────────────────────────
+let _sendingClaim = false;
 async function sendClaim() {
   const msg = document.getElementById('claim-msg').value.trim();
-  if (!msg || !claimTarget || !currentUser) return;
+  if (!claimTarget || !currentUser) return;
+  if (!msg) { showToast('✍️ Add a quick message first!', '#E64A19'); return; }
+  if (_sendingClaim) return; // no double-sends from double taps
   if (!_sb) await loadSupabase();
-  closeModal('claim-modal');
+  const listingUserId = claimTarget.userId;
+  if (!listingUserId) { showToast("⚠️ We couldn't find who posted this. Try refreshing.", '#E64A19'); return; }
+  _sendingClaim = true;
+  const btn = document.getElementById('claim-send-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
   try {
-    // Get the listing owner's ID
-    const listingUserId = claimTarget.userId;
-    if (!listingUserId) {
-      showToast('✅ Message sent! The giver will reach out soon.');
-      return;
-    }
     const { error } = await _sb.from('messages').insert({
       listing_id: claimTarget.dbId || claimTarget.id,
       sender_id: currentUser.id,
@@ -3432,7 +3645,9 @@ async function sendClaim() {
       read: false
     });
     if (error) throw error;
-    showToast('✅ Message sent! The giver will reach out soon.');
+    closeModal('claim-modal');
+    showToast(claimTarget.postType === 'iso' ? '✅ Sent! They will be so happy.' : '✅ Message sent! The giver will reach out soon.');
+    loadMessages().catch(() => {});
     // Reload messages if open
     if (document.getElementById('view-messages').style.display !== 'none') {
       await loadMessages();
@@ -3440,7 +3655,10 @@ async function sendClaim() {
     updateMsgDot();
   } catch(e) {
     console.error('Message error:', e);
-    showToast('⚠️ Message didn\'t send — check your connection and try again.');
+    showToast("⚠️ Message didn't send. " + friendlyAuthError(e.message), '#E64A19');
+  } finally {
+    _sendingClaim = false;
+    if (btn) { btn.disabled = false; btn.textContent = 'Send message'; }
   }
 }
 
@@ -3471,7 +3689,7 @@ async function loadMessages() {
     const threads = {};
     data.forEach(msg => {
       const otherId = msg.sender_id === currentUser.id ? msg.recipient_id : msg.sender_id;
-      const key = `${msg.listing_id}__${otherId}`;
+      const key = `${msg.listing_id || 'none'}__${otherId}`;
       if (!threads[key]) {
         const otherName = msg.sender_id === currentUser.id
           ? msg.recipient?.name || 'Neighbour'
@@ -3481,7 +3699,7 @@ async function loadMessages() {
         const EMOJIS = { Clothes:'👕', Shoes:'👟', Maternity:'🤰', Gear:'🧺', Toys:'🧸', Bikes:'🚲', Books:'📚', Sports:'⚽', Other:'✨' };
         threads[key] = {
           key, otherId, otherName, color,
-          listingTitle: msg.listing?.title || 'Item',
+          listingTitle: msg.listing?.title || (msg.listing_id ? 'Item' : 'Removed listing'),
           listingEmoji: EMOJIS[msg.listing?.category] || '✨',
           messages: [],
           unread: false,
@@ -3501,16 +3719,16 @@ async function loadMessages() {
     });
 
     list.innerHTML = threadArr.map(t => {
-      const initials = t.otherName.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      const initials = initialsOf(t.otherName);
       const lastMsg = t.messages[0];
       const isMine = lastMsg.sender_id === currentUser.id;
       const time = new Date(lastMsg.created_at).toLocaleDateString('en-CA', { month:'short', day:'numeric' });
-      return `<div class="thread-item ${t.unread?'unread':''}" onclick="openThreadById('${t.key}')">
-        <div class="thread-avatar" style="background:${t.color}">${initials}</div>
+      return `<div class="thread-item ${t.unread?'unread':''}" role="button" tabindex="0" onclick="openThreadById('${safeId(t.key)}')" onkeydown="if(event.key==='Enter')openThreadById('${safeId(t.key)}')" aria-label="Chat with ${escHtml(t.otherName)} about ${escHtml(t.listingTitle)}${t.unread ? ', unread' : ''}">
+        <div class="thread-avatar" aria-hidden="true" style="background:${t.color}">${initials}</div>
         <div class="thread-info">
-          <div class="thread-name">${t.otherName}</div>
-          <div class="thread-item-title">${t.listingEmoji} ${t.listingTitle}</div>
-          <div class="thread-preview">${isMine ? 'You: ' : ''}${lastMsg.body.slice(0,60)}${lastMsg.body.length>60?'…':''}</div>
+          <div class="thread-name">${escHtml(t.otherName)}</div>
+          <div class="thread-item-title">${t.listingEmoji} ${escHtml(t.listingTitle)}</div>
+          <div class="thread-preview">${isMine ? 'You: ' : ''}${escHtml(lastMsg.body.slice(0,60))}${lastMsg.body.length>60?'…':''}</div>
         </div>
         <div class="thread-meta">
           <div class="thread-time">${time}</div>
@@ -3526,12 +3744,12 @@ async function loadMessages() {
 }
 
 function openThreadById(key) {
-  const thread = _threads[key];
+  const thread = _threads[key] || Object.values(_threads).find(t => safeId(t.key) === key);
   if (!thread) return;
-  _activeThreadKey = key;
+  _activeThreadKey = thread.key;
 
   // Populate header
-  const initials = thread.otherName.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const initials = initialsOf(thread.otherName);
   const avatar = document.getElementById('chat-avatar');
   avatar.textContent = initials;
   avatar.style.background = thread.color;
@@ -3544,9 +3762,7 @@ function openThreadById(key) {
   chatEl.innerHTML = msgs.map(msg => {
     const isMine = msg.sender_id === currentUser.id;
     const time = new Date(msg.created_at).toLocaleTimeString('en-CA', { hour:'numeric', minute:'2-digit' });
-    const avatarInitials = isMine
-      ? (currentProfile?.name || 'Me').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)
-      : initials;
+    const avatarInitials = isMine ? initialsOf(currentProfile?.name || 'Me') : initials;
     const avatarColor = isMine ? 'var(--papaya-mid)' : thread.color;
     return `
       <div class="msg-bubble-wrap ${isMine ? 'mine' : ''}">
@@ -3563,11 +3779,12 @@ function openThreadById(key) {
 
   // Mark unread messages as read
   if (thread.unread && _sb) {
-    _sb.from('messages')
-      .update({ read: true })
-      .eq('listing_id', thread.messages[0]?.listing_id)
-      .eq('recipient_id', currentUser.id)
-      .then(() => updateMsgDot());
+    const unreadIds = thread.messages.filter(m => !m.read && m.recipient_id === currentUser.id).map(m => m.id);
+    thread.unread = false;
+    if (unreadIds.length) {
+      _sb.from('messages').update({ read: true }).in('id', unreadIds)
+        .then(() => { thread.messages.forEach(m => { if (unreadIds.includes(m.id)) m.read = true; }); updateMsgDot(); });
+    }
   }
 
   // Switch views
@@ -3582,9 +3799,6 @@ function showThreadList() {
   _activeThreadKey = null;
 }
 
-function escHtml(str) {
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
 
 async function sendChatMsg() {
   if (!_activeThreadKey || !currentUser || !_sb) return;
@@ -3598,7 +3812,7 @@ async function sendChatMsg() {
 
   // Show a faded sending indicator while DB confirms
   const chatEl = document.getElementById('chat-messages');
-  const myInitials = (currentProfile?.name || 'Me').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const myInitials = initialsOf(currentProfile?.name || 'Me');
   const sendingId = 'sending-' + Date.now();
   chatEl.innerHTML += `
     <div class="msg-bubble-wrap mine" id="${sendingId}" style="opacity:0.55">
@@ -3641,8 +3855,8 @@ async function sendChatMsg() {
     chatEl.innerHTML = [...thread.messages].reverse().map(m => {
       const isMine = m.sender_id === currentUser.id;
       const t = new Date(m.created_at).toLocaleTimeString('en-CA', { hour:'numeric', minute:'2-digit' });
-      const myInit = (currentProfile?.name || 'Me').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
-      const initials = thread.otherName.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      const myInit = initialsOf(currentProfile?.name || 'Me');
+      const initials = initialsOf(thread.otherName);
       const avatarInitials = isMine ? myInit : initials;
       const avatarColor = isMine ? 'var(--papaya-mid)' : thread.color;
       return `<div class="msg-bubble-wrap ${isMine ? 'mine' : ''}">
@@ -3659,7 +3873,10 @@ async function sendChatMsg() {
     loadMessages().catch(e => console.warn('Background sync failed:', e));
   } catch(e) {
     console.error('sendChatMsg error:', e);
-    showToast('Couldn\'t send — check your connection.', '#E64A19');
+    const pending = document.getElementById(sendingId);
+    if (pending) pending.remove();
+    input.value = msg; // give them their words back
+    showToast("Couldn't send. " + friendlyAuthError(e.message), '#E64A19');
   }
 }
 
@@ -3729,6 +3946,28 @@ function ageToShoe(months) {
   return ['5Y', '6Y+'];
 }
 
+// Saved sizes live in kids.interests (a text[] column), so the {clothing, shoes} object
+// comes back as a JSON string. This reads every format we've ever stored.
+function kidSavedSizes(kid) {
+  const raw = Array.isArray(kid?.interests) ? kid.interests : [];
+  if (!raw.length) return null;
+  let first = raw[0];
+  if (typeof first === 'string' && first.trim().startsWith('{')) { try { first = JSON.parse(first); } catch(e) {} }
+  if (first && typeof first === 'object' && !Array.isArray(first)) {
+    const c = Array.isArray(first.clothing) ? first.clothing : [], sh = Array.isArray(first.shoes) ? first.shoes : [];
+    return (c.length || sh.length) ? { clothing: c, shoes: sh } : null;
+  }
+  const sizePattern = /^(NB|Preemie|Newborn|[0-9]|[2-9]T|XS|S$|M$|L$|XL|XXL)/i;
+  return raw.every(i => typeof i === 'string' && sizePattern.test(i)) ? { clothing: raw, shoes: [] } : null;
+}
+// The sizes we match listings against: saved sizes first, otherwise worked out from age
+function kidMatchSizes(kid) {
+  const saved = kidSavedSizes(kid);
+  if (saved) return [...saved.clothing, ...saved.shoes];
+  const m = kidsMonths(kid.birthday);
+  return m === null ? [] : [...ageToFit(m), ...ageToShoe(m)];
+}
+
 function renderKidPillRow() {
   const row = document.getElementById('kid-pill-row');
   if (!row) return;
@@ -3741,10 +3980,10 @@ function renderKidPillRow() {
   _kids.forEach(kid => {
     const ageLabel = kid.birthday ? ' · ' + kidsAgeLabel(kid.birthday) : '';
     const emoji = kid.emoji || '👶';
-    const safeName = kid.name.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const safeName = escHtml(kid.name);
     const isActive = _activeKidId === kid.id;
-    html += `<button class="kid-feed-pill${isActive ? ' active' : ''}" onclick="selectKidFilter('${kid.id}')" aria-label="Filter for ${safeName}">
-      <span aria-hidden="true">${emoji}</span>${kid.name}${ageLabel}
+    html += `<button class="kid-feed-pill${isActive ? ' active' : ''}" onclick="selectKidFilter('${safeId(kid.id)}')" aria-pressed="${isActive}" aria-label="Show sizes for ${safeName}">
+      <span aria-hidden="true">${escHtml(emoji)}</span>${escHtml(kid.name)}${ageLabel}
     </button>`;
   });
   row.innerHTML = html;
@@ -3782,26 +4021,15 @@ function renderKids() {
     const ageLabel = kidsAgeLabel(kid.birthday);
     // kid.interests is repurposed to store custom sizes: [{clothing:[...]},{shoes:[...]}] or legacy flat array
     let clothingSizes = [], shoeSizes = [];
-    if (kid.interests && kid.interests.length > 0 && typeof kid.interests[0] === 'object' && kid.interests[0] !== null && !Array.isArray(kid.interests[0])) {
-      // structured format {clothing, shoes}
-      clothingSizes = kid.interests[0].clothing || [];
-      shoeSizes = kid.interests[0].shoes || [];
-    } else if (kid.interests && kid.interests.length > 0) {
-      // legacy flat array — check if it looks like sizes (starts with digit, T, NB, XS, S, M, L)
-      const sizePattern = /^(NB|Preemie|[0-9]|[2-9]T|XS|S$|M$|L$|XL|XXL)/i;
-      const allLookLikeSizes = kid.interests.every(i => sizePattern.test(i));
-      if (allLookLikeSizes) {
-        clothingSizes = kid.interests;
-      } else {
-        // old interests data — fall back to auto-calc
-        if (months !== null) { clothingSizes = ageToFit(months); shoeSizes = ageToShoe(months); }
-      }
+    const saved = kidSavedSizes(kid);
+    if (saved) {
+      clothingSizes = saved.clothing; shoeSizes = saved.shoes;
     } else if (months !== null) {
       clothingSizes = ageToFit(months);
       shoeSizes = ageToShoe(months);
     }
-    const fitChips = clothingSizes.map(s => `<span class="kid-size-chip">${s}</span>`).join('');
-    const shoeChips = shoeSizes.map(s => `<span class="kid-shoe-chip">${s} shoe</span>`).join('');
+    const fitChips = clothingSizes.map(s => `<span class="kid-size-chip">${escHtml(s)}</span>`).join('');
+    const shoeChips = shoeSizes.map(s => `<span class="kid-shoe-chip">${escHtml(s)} shoe</span>`).join('');
     let metaLine = '';
     if (ageLabel) {
       const bdayDisplay = kid.birthday ? new Date((kid.birthday.length === 7 ? kid.birthday + '-01' : kid.birthday) + 'T12:00:00').toLocaleDateString('en-CA', { month: 'short', year: 'numeric' }) : '';
@@ -3809,15 +4037,15 @@ function renderKids() {
     }
     html += `
     <div class="kid-card">
-      <div class="kid-avatar-circle">${kid.emoji || '👶'}</div>
+      <div class="kid-avatar-circle" aria-hidden="true">${escHtml(kid.emoji || '👶')}</div>
       <div class="kid-info">
-        <div class="kid-name">${kid.name}</div>
+        <div class="kid-name">${escHtml(kid.name)}</div>
         ${metaLine ? `<div class="kid-meta">${metaLine}</div>` : ''}
         <div class="kid-sizes">${fitChips}${shoeChips}</div>
       </div>
       <div class="kid-actions">
-        <button class="kid-edit-btn" onclick="openEditKid('${kid.id}')">Edit</button>
-        <button class="kid-edit-btn" style="color:#C62828" onclick="archiveKid('${kid.id}','${kid.name.replace(/'/g,"\\'")}')">Archive</button>
+        <button class="kid-edit-btn" onclick="openEditKid('${safeId(kid.id)}')" aria-label="Edit ${escHtml(kid.name)}">Edit</button>
+        <button class="kid-edit-btn" style="color:#C62828" onclick="archiveKid('${safeId(kid.id)}')" aria-label="Archive ${escHtml(kid.name)}">Archive</button>
       </div>
     </div>`;
   });
@@ -3948,13 +4176,10 @@ function populateKidSizeGrid(bdayMonth) {
   // When editing, override with saved custom sizes
   if (_editingKidId) {
     const kid = _kids.find(k => k.id === _editingKidId);
-    if (kid && Array.isArray(kid.interests) && kid.interests.length > 0) {
-      let savedClothing = [], savedShoes = [];
-      if (typeof kid.interests[0] === 'object' && kid.interests[0] !== null) {
-        savedClothing = kid.interests[0].clothing || [];
-        savedShoes = kid.interests[0].shoes || [];
-      }
-      if (savedClothing.length || savedShoes.length) {
+    const saved = kid ? kidSavedSizes(kid) : null;
+    if (saved) {
+      const savedClothing = saved.clothing, savedShoes = saved.shoes;
+      {
         cGrid.querySelectorAll('.size-chip').forEach(c => c.classList.toggle('selected', savedClothing.includes(c.dataset.size)));
         sGrid.querySelectorAll('.size-chip').forEach(c => c.classList.toggle('selected', savedShoes.includes(c.dataset.size)));
       }
@@ -3995,7 +4220,7 @@ async function saveKid() {
   if (cGrid && cGrid.children.length > 0) {
     const clothing = [...cGrid.querySelectorAll('.size-chip.selected')].map(c => c.dataset.size);
     const shoes = [...(sGrid ? sGrid.querySelectorAll('.size-chip.selected') : [])].map(c => c.dataset.size);
-    customSizes = [{ clothing, shoes }];
+    customSizes = [JSON.stringify({ clothing, shoes })];
   }
   const errEl = document.getElementById('kid-modal-error');
   if (!name) {
@@ -4045,7 +4270,8 @@ async function saveKid() {
   }
 }
 
-async function archiveKid(id, name) {
+async function archiveKid(id) {
+  const name = (_kids.find(k => k.id === id) || {}).name || 'this kid';
   if (!confirm(`Archive ${name}?\n\nThey'll move to "Grown Out" — your history stays intact.`)) return;
   if (!_sb || !currentUser) return;
   showLoading('Archiving…');
