@@ -1,7 +1,7 @@
 // GiveItAway Service Worker
 // Caches the shell so the app loads fast (and partially offline)
 
-const CACHE_NAME = 'giveitaway-v2'; // bump this number whenever you want to force-clear old caches
+const CACHE_NAME = 'giveitaway-v3'; // bump this number whenever you want to force-clear old caches
 
 // Files to cache on install (the app shell)
 const SHELL_ASSETS = [
