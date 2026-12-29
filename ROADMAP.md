@@ -19,7 +19,7 @@ Ranked by value to a parent ÷ effort. ✅ = shipped in the Dec 8 hardening PR.
 
 ## Next: high value, low effort
 1. **Daily "new in your kid's size" email digest** (Resend is already set up)
-2. **Mark as "Pending pickup"** so others know it's spoken for (database already allows `pending`)
+2. **Mark as "Pending pickup"** so others know it's spoken for (needs a small database change first: two status rules disagree, so only `available` and `given` can be saved today)
 3. **Neighbourhood on listing cards + "near me" sort** by area
 4. **Giver profile peek**: tap a name to see their bio, items given, and karma tier (🌱→🌿→🌳)
 5. **Admin view for reports and feedback** (simple page only you can open)
