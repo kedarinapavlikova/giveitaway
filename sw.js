@@ -1,7 +1,7 @@
 // GiveItAway Service Worker
 // Caches the shell so the app loads fast (and partially offline)
 
-const CACHE_NAME = 'giveitaway-v3'; // bump this number whenever you want to force-clear old caches
+const CACHE_NAME = 'giveitaway-v4'; // bump this number whenever you want to force-clear old caches
 
 // Files to cache on install (the app shell)
 const SHELL_ASSETS = [
@@ -11,7 +11,7 @@ const SHELL_ASSETS = [
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
   'https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
+  '/vendor/supabase-js-2.121.0.js'
 ];
 
 // ── Install: cache the shell ─────────────────────────────────────────────────

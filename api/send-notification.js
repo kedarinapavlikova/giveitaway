@@ -2,9 +2,46 @@
 // GiveItAway — email notifications via Resend
 // Triggered by Supabase DB webhook on new messages
 
+import { createHash, timingSafeEqual } from 'node:crypto';
+
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = 'hello@giveitawayapp.com';
 const APP_URL = 'https://www.giveitawayapp.com';
+
+const SUPABASE_URL = 'https://rpqyszpzyivypbfykakg.supabase.co';
+// Public "anon" key: the same one every browser gets in index.html
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJwcXlzenB6eWl2eXBiZnlrYWtnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NDA3OTUsImV4cCI6MjA5MzIxNjc5NX0.akRGbFRN1kcjDbpt_IAjYA3dWylTeEwjIu3TU7yGMOQ';
+
+const sha256 = (v) => createHash('sha256').update(String(v)).digest();
+
+// The real token lives only in the database vault. We fetch its SHA-256 fingerprint and compare.
+// Returns null only if the database has not been switched to the vault token yet.
+let cached = { at: 0, value: null };
+async function getFingerprint() {
+  if (cached.value && Date.now() - cached.at < 5 * 60 * 1000) return cached.value;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/gia_notify_fingerprint`, {
+    method: 'POST',
+    headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  if (r.status === 404) return null;
+  const value = r.ok ? await r.json() : null;
+  if (typeof value !== 'string' || !/^[0-9a-f]{64}$/.test(value)) throw new Error(`Fingerprint lookup failed (${r.status})`);
+  cached = { at: Date.now(), value };
+  return value;
+}
+
+async function isAuthorized(req) {
+  const fingerprint = await getFingerprint();
+  if (fingerprint) {
+    const token = req.headers['x-gia-token'];
+    return !!token && timingSafeEqual(sha256(token), Buffer.from(fingerprint, 'hex'));
+  }
+  // Old shared password: only honoured until supabase/migrations/20261229b_after_deploy.sql has run
+  const secret = req.headers['x-webhook-secret'];
+  return !!process.env.WEBHOOK_SECRET && !!secret
+    && timingSafeEqual(sha256(secret), sha256(process.env.WEBHOOK_SECRET));
+}
 
 // Names and titles are typed by users: escape them so nobody can inject links or HTML into our emails
 function esc(v) {
@@ -202,10 +239,12 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  // Verify secret to prevent abuse
-  const secret = req.headers['x-webhook-secret'];
-  if (!process.env.WEBHOOK_SECRET || secret !== process.env.WEBHOOK_SECRET) {
-    return res.status(401).json({ error: 'Unauthorized' });
+  // Only our own database may trigger emails
+  try {
+    if (!(await isAuthorized(req))) return res.status(401).json({ error: 'Unauthorized' });
+  } catch (err) {
+    console.error('Auth check failed:', err.message);
+    return res.status(503).json({ error: 'Try again later' });
   }
 
   const body = req.body || {};

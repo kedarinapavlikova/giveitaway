@@ -34,6 +34,6 @@ Ranked by value to a parent ÷ effort. ✅ = shipped in the Dec 8 hardening PR.
 - Native app store versions
 
 ## Housekeeping (needs Keddy, 2 minutes each)
-- Turn on **Leaked password protection** in Supabase → Authentication → Settings
-- Rotate the notification webhook secret (it's guessable)
+- **Leaked password protection** needs the paid Supabase Pro plan: turn it on if we ever upgrade
+- Run `supabase/migrations/20261229b_after_deploy.sql` once the security round two PR is live (swaps the guessable email password, hides Stripe ids)
 - Decide what to do with the old unused `claims` table and the separate Bravery Jar tables living in this database

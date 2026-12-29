@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="GiveItAway">
 <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/vendor/supabase-js-2.121.0.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1846,7 +1846,7 @@ let _threads = {};
 let _activeThreadKey = null;
 let _isNewProfile = false;
 
-// The CDN script tag in <head> loads window.supabase synchronously.
+// The /vendor script tag in <head> loads window.supabase synchronously.
 // This function just initialises our client from it, with a short poll fallback.
 function loadSupabase() {
   return new Promise((resolve) => {
@@ -2043,9 +2043,11 @@ async function handleSignOut() {
   showView('feed');
 }
 
+// Public profile columns only (Stripe ids stay private to the server), so never select('*') on profiles
+const PROFILE_COLS = 'id, name, neighbourhood, city, bio, supporter_tier, items_given, karma_points, created_at';
 async function loadUserProfile(user) {
   currentUser = user;
-  let { data: profile } = await _sb.from('profiles').select('*').eq('id', user.id).single();
+  let { data: profile } = await _sb.from('profiles').select(PROFILE_COLS).eq('id', user.id).single();
   _isNewProfile = false;
   if (!profile) {
     _isNewProfile = true;
@@ -2054,7 +2056,7 @@ async function loadUserProfile(user) {
       id: user.id,
       name: meta.name || user.email.split('@')[0],
       neighbourhood: meta.neighbourhood || null,
-    }).select().single();
+    }).select(PROFILE_COLS).single();
     profile = newProfile;
   }
   currentProfile = profile;
@@ -3430,10 +3432,12 @@ async function completeSupport() {
   btn.disabled = true;
   btn.textContent = 'Redirecting to Stripe...';
   try {
+    // The server works out who is paying from this sign-in token, not from anything the page claims
+    const { data: { session } } = await _sb.auth.getSession();
     const res = await fetch('/api/create-checkout-session', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tier: selectedTier, userId: currentUser.id, email: currentUser.email })
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session?.access_token || ''}` },
+      body: JSON.stringify({ tier: selectedTier })
     });
     const data = await res.json();
     if (data.url) {
