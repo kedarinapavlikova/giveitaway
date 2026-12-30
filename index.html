@@ -1276,20 +1276,22 @@ nav {
     </div>
     <div class="auth-error" id="auth-error" role="alert"></div>
 
-    <div id="auth-signin-form">
+    <!-- Password fields must live in a real <form>. Without one, Chrome pairs them with the
+         search box and autofills the saved email there. -->
+    <form id="auth-signin-form" novalidate onsubmit="event.preventDefault();handleSignIn()">
       <div class="form-group">
         <label class="form-label" for="signin-email">Email</label>
-        <input class="form-input" type="email" id="signin-email" autocomplete="email" placeholder="you@email.com">
+        <input class="form-input" type="email" id="signin-email" autocomplete="username" placeholder="you@email.com">
       </div>
       <div class="form-group">
         <label class="form-label" for="signin-password">Password</label>
-        <input class="form-input" type="password" id="signin-password" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){event.preventDefault();handleSignIn()}">
+        <input class="form-input" type="password" id="signin-password" placeholder="Your password" autocomplete="current-password">
       </div>
       <div style="text-align:right;margin-bottom:0.5rem"><button type="button" class="text-link" onclick="showForgotPassword()">Forgot password?</button></div>
-      <button class="submit-btn" onclick="handleSignIn()">Sign in</button>
-    </div>
+      <button type="submit" class="submit-btn">Sign in</button>
+    </form>
 
-    <div id="auth-signup-form" style="display:none">
+    <form id="auth-signup-form" style="display:none" novalidate onsubmit="event.preventDefault();handleSignUp()">
       <div class="form-group">
         <label class="form-label" for="signup-name">Your name <span class="req">*</span></label>
         <input class="form-input" type="text" id="signup-name" autocomplete="given-name" placeholder="First name or nickname">
@@ -1300,7 +1302,7 @@ nav {
       </div>
       <div class="form-group">
         <label class="form-label" for="signup-password">Password <span class="req">*</span></label>
-        <input class="form-input" type="password" id="signup-password" placeholder="At least 8 characters" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();handleSignUp()}">
+        <input class="form-input" type="password" id="signup-password" placeholder="At least 8 characters" autocomplete="new-password">
       </div>
       <div class="form-group">
         <label class="form-label" for="signup-neighbourhood">Neighbourhood</label>
@@ -1312,10 +1314,10 @@ nav {
         </select>
       </div>
       <div style="background:var(--lagoon-light);border-radius:var(--radius-xs);padding:0.75rem;font-size:0.78rem;color:var(--lagoon-dark);margin-bottom:0.75rem;line-height:1.5">
-        By joining you agree to our <button onclick="closeModal('auth-modal');showView('community')" style="background:none;border:none;cursor:pointer;font-size:0.78rem;color:var(--lagoon-dark);font-weight:600;text-decoration:underline;padding:0">Community Standards</button> and <button onclick="closeModal('auth-modal');showView('terms')" style="background:none;border:none;cursor:pointer;font-size:0.78rem;color:var(--lagoon-dark);font-weight:600;text-decoration:underline;padding:0">Terms &amp; Privacy</button>. We never sell your info or show ads.
+        By joining you agree to our <button type="button" onclick="closeModal('auth-modal');showView('community')" style="background:none;border:none;cursor:pointer;font-size:0.78rem;color:var(--lagoon-dark);font-weight:600;text-decoration:underline;padding:0">Community Standards</button> and <button type="button" onclick="closeModal('auth-modal');showView('terms')" style="background:none;border:none;cursor:pointer;font-size:0.78rem;color:var(--lagoon-dark);font-weight:600;text-decoration:underline;padding:0">Terms &amp; Privacy</button>. We never sell your info or show ads.
       </div>
-      <button class="submit-btn" onclick="handleSignUp()">Create account</button>
-    </div>
+      <button type="submit" class="submit-btn">Create account</button>
+    </form>
 
     <div id="auth-confirm-form" style="display:none;text-align:center;padding:1rem 0">
       <div style="font-size:2.5rem;margin-bottom:0.75rem">📬</div>
@@ -1758,11 +1760,13 @@ nav {
       <button class="close-btn" onclick="closeModal('reset-modal')" aria-label="Close">✕</button>
     </div>
     <div class="auth-error" id="reset-error" role="alert"></div>
+    <form novalidate onsubmit="event.preventDefault();saveNewPassword()">
     <div class="form-group">
       <label class="form-label" for="new-password">New password <span style="color:var(--gray);font-weight:400">(8+ characters)</span></label>
-      <input class="form-input" type="password" id="new-password" autocomplete="new-password" minlength="8" onkeydown="if(event.key==='Enter')saveNewPassword()">
+      <input class="form-input" type="password" id="new-password" autocomplete="new-password" minlength="8">
     </div>
-    <button class="submit-btn" onclick="saveNewPassword()">Save new password</button>
+    <button type="submit" class="submit-btn">Save new password</button>
+    </form>
   </div>
 </div>
 
